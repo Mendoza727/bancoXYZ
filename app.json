@@ -2,6 +2,7 @@
   "expo": {
     "name": "bancoXYZ",
     "slug": "bancoXYZ",
+    "scheme": "bancoxyz",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -20,6 +21,15 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "@react-native-vector-icons/material-design-icons",
+      "expo-font",
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
     }
   }
 }
