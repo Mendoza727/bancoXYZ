@@ -2,6 +2,8 @@ import axios, { type AxiosInstance } from "axios";
 import type { HttpAdapter, HttpRequestOptions } from "./http.adapter";
 import { HttpError } from "./http-error";
 
+type GetToken = () => Promise<string | null> | string | null;
+
 function toHttpError(error: unknown): Error {
   // un error que no es de axios es un bug de nosotros: no lo disfrazamos
   if (!axios.isAxiosError<{ message?: string }>(error)) {
@@ -24,13 +26,23 @@ function toHttpError(error: unknown): Error {
 export class AxiosAdapter implements HttpAdapter {
   private readonly client: AxiosInstance;
 
-  constructor(baseUrl: string) {
+  constructor(baseUrl: string, getToken: GetToken) {
     this.client = axios.create({
       baseURL: baseUrl,
       timeout: 10_000,
     });
 
-    // interceptamos los errores por medio de la funcion
+    this.client.interceptors.request.use(async (config) => {
+      const token = await getToken();
+      
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+
+      return config;
+    });
+
+    // Interceptor para manejar las respuestas y errores HTTP
     this.client.interceptors.response.use(
       (response) => response,
       (error) => {
