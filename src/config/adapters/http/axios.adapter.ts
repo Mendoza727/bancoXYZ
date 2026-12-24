@@ -9,7 +9,7 @@ function toHttpError(error: unknown): Error {
   if (!axios.isAxiosError<{ message?: string }>(error)) {
     return error instanceof Error
       ? error
-      : new Error("Error desconocido porfavor intentalo mas tarde");
+      : new Error("Error desconocido por favor intentalo mas tarde");
   }
 
   // si el servidor no responde

@@ -1,12 +1,13 @@
-import { StatusBar } from 'expo-status-bar';
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { AppButton } from '@/components/ui/AppButton';
+import { AppIconButton } from '@/components/ui/AppIconButton';
+import { AppText } from '@/components/ui/AppText';
+import { Button, StyleSheet, View } from 'react-native';
 
 export default function App() {
   return (
     <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
+      <AppText>Open up App.tsx to start working on your app!</AppText>
+      <AppIconButton mode="contained" icon="plus" accessibilityLabel="Agregar" onPress={() => console.log('Icon button pressed')} />
     </View>
   );
 }
