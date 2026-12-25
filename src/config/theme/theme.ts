@@ -20,5 +20,10 @@ export const theme: MD3Theme = {
     outline: '#75857F',          // bordes
     error: '#A8201A',
     errorContainer: '#FDECEA',   // fondo de error
+    primaryContainer: '#E1F3EC',    // enviada, fondo
+    onPrimaryContainer: '#0B5D4B',
+    tertiaryContainer: '#FFF1DB',   // agendada, fondo
+    onTertiaryContainer: '#7A4300',
+    surfaceVariant: '#DDE3DF',      // bloques de carga
   },
 };
