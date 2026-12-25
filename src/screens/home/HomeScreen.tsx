@@ -6,6 +6,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useSession } from "@/providers/SessionProvider";
 import { AppIconButton } from "@/components/ui/AppIconButton";
 import { LatestTransfers } from "@/components/transfers/LatestTransfers";
+import { SendAgain } from "@/components/transfers/SendAgain";
 
 export function HomeScreen() {
     const { colors } = useTheme();
@@ -28,6 +29,9 @@ export function HomeScreen() {
                 </View>
 
                 <BalanceCard />
+                
+                {/* atajo para enviar dinero a contactos que ya tienen una cuenta */}
+                <SendAgain />
                 <LatestTransfers />
             </ScrollView>
         </SafeAreaView>

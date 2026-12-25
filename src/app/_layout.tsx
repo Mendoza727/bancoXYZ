@@ -37,8 +37,9 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
                 <Stack.Screen name="index" />
             </Stack.Protected>
             <Stack.Protected guard={status === 'authenticated'}>
-                <Stack.Screen name="home" />
+                <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="transfer" />
+                <Stack.Screen name="confirm-transfer" />
             </Stack.Protected>
         </Stack>
     )
