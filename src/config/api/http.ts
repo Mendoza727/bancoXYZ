@@ -1,6 +1,6 @@
-import { AxiosAdapter } from "../adapters/http/axios.adapter";
-import type { HttpAdapter } from "../adapters/http/http.adapter";
-import { storage, TOKEN_KEY } from "../storage/storage";
+import { AxiosAdapter } from "@/config/adapters/http/axios.adapter";
+import type { HttpAdapter } from "@/config/adapters/http/http.adapter";
+import { storage, TOKEN_KEY } from "@/config/storage/storage";
 
 const apiUrl = process.env.EXPO_PUBLIC_API_URL;
 

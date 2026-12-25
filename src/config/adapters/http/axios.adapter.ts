@@ -1,6 +1,6 @@
 import axios, { type AxiosInstance } from "axios";
-import type { HttpAdapter, HttpRequestOptions } from "./http.adapter";
-import { HttpError } from "./http-error";
+import type { HttpAdapter, HttpRequestOptions } from "@/config/adapters/http/http.adapter";
+import { HttpError } from "@/config/adapters/http/http-error";
 
 type GetToken = () => Promise<string | null> | string | null;
 

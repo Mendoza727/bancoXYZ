@@ -1,6 +1,6 @@
 
 import * as SecureStore from 'expo-secure-store';
-import type { StorageAdapter } from './storage.adapter';
+import type { StorageAdapter } from '@/config/adapters/storage/storage.adapter';
 
 export class SecureStoreAdapter implements StorageAdapter {
   getItem(key: string) {
