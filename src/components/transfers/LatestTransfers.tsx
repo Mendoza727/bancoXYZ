@@ -4,6 +4,7 @@ import { TransferRow } from '@/components/transfers/TransferRow';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppText } from '@/components/ui/AppText';
 import { useTransfers } from '@/hooks/transfers/useTransfers';
+import { router } from 'expo-router';
 
 export function LatestTransfers() {
     const { colors } = useTheme();
@@ -22,6 +23,7 @@ export function LatestTransfers() {
                     buttonColor={colors.inversePrimary}
                     textColor={colors.onSurface}
                     style={styles.emptyButton}
+                    onPress={() => router.push('/transfer')}
                 >
                     Hacer una transferencia
                 </AppButton>

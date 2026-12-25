@@ -6,15 +6,16 @@ import { AppText } from "@/components/ui/AppText";
 import { AppIconButton } from "@/components/ui/AppIconButton";
 import { formatMoney } from "@/config/helpers/format.money";
 import { AppButton } from "@/components/ui/AppButton";
+import { router } from "expo-router";
 
 export function BalanceCard() {
-    const { colors } = useTheme();
-    const [hidden, setHidden] = useState(false);
-    const { data, isPending, refetch} = useBalance();
-    const textColor = { color: colors.inverseOnSurface};
+  const { colors } = useTheme();
+  const [hidden, setHidden] = useState(false);
+  const { data, isPending, refetch } = useBalance();
+  const textColor = { color: colors.inverseOnSurface };
 
-    return (
-        <View style={[styles.card, { backgroundColor: colors.inverseSurface }]}>
+  return (
+    <View style={[styles.card, { backgroundColor: colors.inverseSurface }]}>
       <View style={styles.row}>
         <AppText variant="labelLarge" style={textColor}>Saldo disponible</AppText>
         <AppIconButton
@@ -40,8 +41,16 @@ export function BalanceCard() {
           </AppButton>
         </View>
       )}
+
+      <AppButton
+        buttonColor={colors.inversePrimary}
+        textColor={colors.onSurface}
+        onPress={() => router.push('/transfer')}
+      >
+        Transferir
+      </AppButton>
     </View>
-    )
+  )
 }
 
 const styles = StyleSheet.create({

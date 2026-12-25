@@ -1,0 +1,73 @@
+import { useState } from 'react';
+import { router } from 'expo-router';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import { Icon, useTheme } from 'react-native-paper';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { AmountInput } from '@/components/transfers/AmountInput';
+import { PayeePicker } from '@/components/transfers/PayeePicker';
+import { AppButton } from '@/components/ui/AppButton';
+import { AppIconButton } from '@/components/ui/AppIconButton';
+import { AppInput } from '@/components/ui/AppInput';
+import { AppText } from '@/components/ui/AppText';
+import { getRecentPayees } from '@/config/helpers/payees';
+import { useBalance } from '@/hooks/balance/useBalance';
+import { useTransfers } from '@/hooks/transfers/useTransfers';
+
+export function TransferScreen() {
+    const { colors } = useTheme();
+    const [amount, setAmount] = useState(0);
+    const [document, setDocument] = useState('');
+    const { data: balance } = useBalance();
+    const { data: transfers = [] } = useTransfers();
+
+    const payees = getRecentPayees(transfers);
+    const knownPayee = transfers.find(({ payee }) => payee.document === document.trim())?.payee;
+    const isOver = balance !== undefined && amount > balance.amount;
+    const canContinue = amount > 0 && !isOver && document.trim() !== '';
+
+    return (
+        <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
+            <KeyboardAvoidingView behavior="padding" style={styles.screen}>
+                <View style={styles.header}>
+                    <AppIconButton icon="arrow-left" accessibilityLabel="Volver" onPress={() => router.back()} />
+                    <AppText variant="headlineSmall" style={styles.bold}>Transferir</AppText>
+                </View>
+
+                <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+                    <AmountInput value={amount} onChange={setAmount} balance={balance?.amount} />
+
+                    {payees.length > 0 && (
+                        <PayeePicker payees={payees} selected={document} onSelect={setDocument} />
+                    )}
+
+                    <AppInput
+                        label="Documento del destinatario"
+                        value={document}
+                        onChangeText={setDocument}
+                        keyboardType="number-pad"
+                        maxLength={20}
+                    />
+
+                    {knownPayee && (
+                        <View style={styles.known}>
+                            <Icon source="check-circle-outline" size={20} color={colors.primary} />
+                            <AppText style={{ color: colors.primary }}>{knownPayee.name}. Ya le has transferido</AppText>
+                        </View>
+                    )}
+                </ScrollView>
+
+                {/* TODO: abrir la confirmación (parte 3) */}
+                <AppButton disabled={!canContinue} style={styles.submit}>Revisar transferencia</AppButton>
+            </KeyboardAvoidingView>
+        </SafeAreaView>
+    );
+}
+
+const styles = StyleSheet.create({
+    screen: { flex: 1 },
+    header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8 },
+    bold: { fontWeight: '700' },
+    content: { padding: 20, gap: 24 },
+    known: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    submit: { marginHorizontal: 20, marginVertical: 16 },
+});

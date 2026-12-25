@@ -38,6 +38,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
             </Stack.Protected>
             <Stack.Protected guard={status === 'authenticated'}>
                 <Stack.Screen name="home" />
+                <Stack.Screen name="transfer" />
             </Stack.Protected>
         </Stack>
     )
