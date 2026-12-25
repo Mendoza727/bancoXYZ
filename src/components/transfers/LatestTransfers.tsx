@@ -18,7 +18,6 @@ export function LatestTransfers() {
                 </View>
                 <AppText variant="titleMedium">Aún no tienes transferencias</AppText>
                 <AppText style={{ color: colors.onSurfaceVariant }}>Cuando envíes dinero, lo verás aquí</AppText>
-                {/* TODO: abrir la pantalla de transferir cuando exista */}
                 <AppButton
                     buttonColor={colors.inversePrimary}
                     textColor={colors.onSurface}

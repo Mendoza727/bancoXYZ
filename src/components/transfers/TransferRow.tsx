@@ -32,7 +32,7 @@ export function TransferRow({ transfer }: { transfer: Transfer }) {
                 <View style={[styles.badge, { backgroundColor: badgeBackground }]}>
                     <Icon source={isScheduled ? 'clock-outline' : 'check'} size={16} color={badgeColor} />
                     <AppText variant="labelMedium" style={{ color: badgeColor }}>
-                        {isScheduled ? 'Agendada' : 'Completada'}
+                        {isScheduled ? 'Agendada' : 'Enviada'}
                     </AppText>
                 </View>
             </View>

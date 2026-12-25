@@ -1,4 +1,8 @@
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const LONG_MONTHS = [
+  'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+  'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+];
 const BOGOTA_OFFSET_MS = 5 * 60 * 60 * 1000;
 
 // Colombia siempre está en UTC-5; así no depende de la zona horaria del celular
@@ -10,4 +14,29 @@ export function getTodayInBogota(): string {
 export function formatDate(date: string): string {
   const [year, month, day] = date.split('-');
   return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`;
+}
+
+// "2026-12-30" → "30 de diciembre de 2026"
+export function formatLongDate(date: string): string {
+  const [year, month, day] = date.split('-');
+  return `${Number(day)} de ${LONG_MONTHS[Number(month) - 1]} de ${year}`;
+}
+
+// el selector trabaja con Date; usamos el mediodía para no caer en el límite entre dos días
+export function toLocalDate(date: string): Date {
+  const [year, month, day] = date.split('-').map(Number);
+  return new Date(year, month - 1, day, 12);
+}
+
+// sin toISOString(), que pasa a UTC y podría cambiar el día
+export function fromLocalDate(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+export function getTomorrowInBogota(): string {
+  const date = toLocalDate(getTodayInBogota());
+  date.setDate(date.getDate() + 1);
+  return fromLocalDate(date);
 }

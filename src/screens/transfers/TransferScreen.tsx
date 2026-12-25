@@ -12,18 +12,22 @@ import { AppText } from '@/components/ui/AppText';
 import { getRecentPayees } from '@/config/helpers/payees';
 import { useBalance } from '@/hooks/balance/useBalance';
 import { useTransfers } from '@/hooks/transfers/useTransfers';
+import { WhenPicker } from '@/components/transfers/WhenPicker';
+import { usePayee } from '@/hooks/payees/usePayee';
 
 export function TransferScreen() {
     const { colors } = useTheme();
     const [amount, setAmount] = useState(0);
     const [document, setDocument] = useState('');
+    const [scheduledDate, setScheduledDate] = useState<string | null>(null);
     const { data: balance } = useBalance();
     const { data: transfers = [] } = useTransfers();
 
     const payees = getRecentPayees(transfers);
-    const knownPayee = transfers.find(({ payee }) => payee.document === document.trim())?.payee;
-    const isOver = balance !== undefined && amount > balance.amount;
-    const canContinue = amount > 0 && !isOver && document.trim() !== '';
+    const { payee, notFound, failed, refetch } = usePayee(document.trim());
+    const isKnown = transfers.some((transfer) => transfer.payee.document === payee?.document);
+    const isOver = scheduledDate === null && balance !== undefined && amount > balance.amount;
+    const canContinue = amount > 0 && !isOver && payee !== undefined && !notFound && !failed;
 
     return (
         <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -34,7 +38,7 @@ export function TransferScreen() {
                 </View>
 
                 <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-                    <AmountInput value={amount} onChange={setAmount} balance={balance?.amount} />
+                    <AmountInput value={amount} onChange={setAmount} balance={balance?.amount} isOver={isOver} />
 
                     {payees.length > 0 && (
                         <PayeePicker payees={payees} selected={document} onSelect={setDocument} />
@@ -46,14 +50,26 @@ export function TransferScreen() {
                         onChangeText={setDocument}
                         keyboardType="number-pad"
                         maxLength={20}
+                        errorMessage={notFound ? 'No tienes un contacto con ese documento. Revísalo' : undefined}
                     />
 
-                    {knownPayee && (
+                    {payee && (
                         <View style={styles.known}>
                             <Icon source="check-circle-outline" size={20} color={colors.primary} />
-                            <AppText style={{ color: colors.primary }}>{knownPayee.name}. Ya le has transferido</AppText>
+                            <AppText style={{ color: colors.primary }}>
+                                {isKnown ? `${payee.name}. Ya le has transferido` : payee.name}
+                            </AppText>
                         </View>
                     )}
+
+                    {failed && (
+                        <View>
+                            <AppText>No pudimos verificar el destinatario</AppText>
+                            <AppButton mode="text" onPress={() => refetch()}>Reintentar</AppButton>
+                        </View>
+                    )}
+
+                    <WhenPicker value={scheduledDate} onChange={setScheduledDate} />
                 </ScrollView>
 
                 {/* TODO: abrir la confirmación (parte 3) */}

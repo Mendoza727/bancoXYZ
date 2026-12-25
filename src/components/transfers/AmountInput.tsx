@@ -8,11 +8,11 @@ interface AmountInputProps {
     value: number;
     onChange: (value: number) => void;
     balance?: number;
+    isOver: boolean;
 }
 
-export function AmountInput({ value, onChange, balance }: AmountInputProps) {
+export function AmountInput({ value, onChange, balance, isOver }: AmountInputProps) {
     const { colors, fonts } = useTheme();
-    const isOver = balance !== undefined && value > balance;
 
     return (
         <View style={styles.container}>
@@ -43,7 +43,7 @@ export function AmountInput({ value, onChange, balance }: AmountInputProps) {
                 </AppText>
             )}
 
-            {isOver && (
+            {isOver && balance !== undefined && (
                 <AppButton mode="text" style={styles.useAll} onPress={() => onChange(Math.floor(balance))}>
                     Usar todo el saldo
                 </AppButton>
