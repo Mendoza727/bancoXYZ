@@ -8,11 +8,14 @@ export const theme: MD3Theme = {
   colors: {
     ...MD3LightTheme.colors,
     primary: '#0B5D4B',
+    inversePrimary: '#C8F169',
     onPrimary: '#FFFFFF',
     background: '#F6F7F4',
     onBackground: '#0E1B17',
     surface: '#FFFFFF',
+    inverseSurface: '#0E2A23',
     onSurface: '#0E1B17',
+    inverseOnSurface: '#FFFFFF',
     onSurfaceVariant: '#4A5A54', // texto secundario
     outline: '#75857F',          // bordes
     error: '#A8201A',
