@@ -5,7 +5,7 @@ import { useSession } from '@/providers/SessionProvider';
 
 export function useCreateTransfer() {
     const queryClient = useQueryClient();
-    const { signOut } = useSession();
+    const { expireSession } = useSession();
 
     return useMutation({
         mutationFn: createTransfer,
@@ -16,7 +16,7 @@ export function useCreateTransfer() {
         },
         onError: (error) => {
             // SessionProvider solo escucha las consultas, no las mutaciones
-            if (error instanceof HttpError && error.status === 401) signOut();
+            if (error instanceof HttpError && error.status === 401) expireSession();
         },
     });
 }

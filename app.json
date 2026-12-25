@@ -34,6 +34,12 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 200
         }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "BancoXYZ usa Face ID para que entres y confirmes tus transferencias."
+        }
       ]
     ],
     "experiments": {

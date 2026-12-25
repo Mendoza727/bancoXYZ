@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
-import { TextInput, useTheme } from 'react-native-paper';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Switch, TextInput, useTheme } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppInput } from '@/components/ui/AppInput';
 import { AppText } from '@/components/ui/AppText';
 import { ErrorBanner } from '@/components/ui/ErrorBanner';
 import { HttpError } from '@/config/adapters/http/http-error';
+import { useBiometricsAvailable } from '@/hooks/auth/useBiometricsAvailable';
 import { useLogin } from '@/hooks/auth/useLogin';
+import { useSession } from '@/providers/SessionProvider';
 
 function getErrorMessage(error: Error) {
     if (error instanceof HttpError && error.status === 401) {
@@ -21,7 +23,10 @@ export function LoginScreen() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
-    const { mutate, isPending, error } = useLogin();
+    const session = useSession();
+    const isBiometricsAvailable = useBiometricsAvailable();
+    const [wantsBiometrics, setWantsBiometrics] = useState(session.usesBiometrics);
+    const { mutate, isPending, error } = useLogin(isBiometricsAvailable && wantsBiometrics);
 
     function handleSubmit() {
         mutate({ email: email.trim(), password });
@@ -63,6 +68,19 @@ export function LoginScreen() {
                     }
                 />
 
+                {isBiometricsAvailable && (
+                    <View style={styles.biometrics}>
+                        <AppText variant="labelLarge" style={styles.biometricsLabel}>
+                            Usar huella o Face ID la próxima vez
+                        </AppText>
+                        <Switch
+                            accessibilityLabel="Usar huella o Face ID la próxima vez"
+                            value={wantsBiometrics}
+                            onValueChange={setWantsBiometrics}
+                        />
+                    </View>
+                )}
+
                 {error && <ErrorBanner message={getErrorMessage(error)} />}
 
                 <AppButton
@@ -70,7 +88,7 @@ export function LoginScreen() {
                     disabled={!canSubmit}
                     onPress={handleSubmit}
                 >
-                    {isPending ? 'Entrando...' : 'iniciar sesión'}
+                    {isPending ? 'Entrando...' : 'Entrar'}
                 </AppButton>
             </ScrollView>
         </SafeAreaView>
@@ -82,4 +100,6 @@ const styles = StyleSheet.create({
     content: { paddingHorizontal: 20, paddingVertical: 32, gap: 20 },
     title: { marginVertical: 12 },
     bold: { fontWeight: '700' },
+    biometrics: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
+    biometricsLabel: { flex: 1 },
 });

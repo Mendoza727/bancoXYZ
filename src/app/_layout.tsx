@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SplashScreen, Stack } from 'expo-router';
+import { SessionExpiredDialog } from '@/components/session/SessionExpiredDialog';
 import { SessionProvider, useSession } from '@/providers/SessionProvider';
 import { StatusBar } from 'expo-status-bar';
 import { PaperProvider } from 'react-native-paper';
@@ -36,6 +37,9 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
             <Stack.Protected guard={status === 'guest'}>
                 <Stack.Screen name="index" />
             </Stack.Protected>
+            <Stack.Protected guard={status === 'locked'}>
+                <Stack.Screen name="unlock" />
+            </Stack.Protected>
             <Stack.Protected guard={status === 'authenticated'}>
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="transfer" />
@@ -62,6 +66,7 @@ export default function RootLayout() {
             <PaperProvider theme={theme}>
                 <SessionProvider>
                     <RootNavigator fontsReady={loaded || Boolean(error)} />
+                    <SessionExpiredDialog />
                 </SessionProvider>
                 <StatusBar style="dark" />
             </PaperProvider>
