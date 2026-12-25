@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Stack } from 'expo-router';
+import { SplashScreen, Stack } from 'expo-router';
+import { SessionProvider, useSession } from '@/providers/SessionProvider';
 import { StatusBar } from 'expo-status-bar';
 import { PaperProvider } from 'react-native-paper';
 import { theme } from '@/config/theme/theme';
@@ -8,6 +9,7 @@ import { useFonts } from 'expo-font';
 import { HankenGrotesk_400Regular } from '@expo-google-fonts/hanken-grotesk/400Regular';
 import { HankenGrotesk_500Medium } from '@expo-google-fonts/hanken-grotesk/500Medium';
 import { HankenGrotesk_700Bold } from '@expo-google-fonts/hanken-grotesk/700Bold';
+import { useEffect } from 'react';
 
 const queryClient = new QueryClient({
     defaultOptions: {
@@ -16,6 +18,30 @@ const queryClient = new QueryClient({
         },
     },
 });
+
+SplashScreen.preventAutoHideAsync();
+
+function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
+    const { status } = useSession();
+    const isReady = fontsReady && status !== 'loading';
+
+    useEffect(() => {
+        if (isReady) SplashScreen.hideAsync();
+    }, [isReady]);
+
+    if (!isReady) return null;
+
+    return (
+        <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Protected guard={status === 'guest'}>
+                <Stack.Screen name="index" />
+            </Stack.Protected>
+            <Stack.Protected guard={status === 'authenticated'}>
+                <Stack.Screen name="home" />
+            </Stack.Protected>
+        </Stack>
+    )
+}
 
 export default function RootLayout() {
     const [loaded, error] = useFonts([
@@ -29,12 +55,12 @@ export default function RootLayout() {
         },
     ]);
 
-    if (!loaded && !error) return null;
-
     return (
         <QueryClientProvider client={queryClient}>
             <PaperProvider theme={theme}>
-                <Stack screenOptions={{ headerShown: false }} />
+                <SessionProvider>
+                    <RootNavigator fontsReady={loaded || Boolean(error)} />
+                </SessionProvider>
                 <StatusBar style="dark" />
             </PaperProvider>
         </QueryClientProvider>

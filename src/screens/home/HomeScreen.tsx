@@ -1,23 +1,45 @@
+import { ScrollView, StyleSheet, View } from "react-native";
+import { useTheme } from "react-native-paper";
 import { BalanceCard } from "@/components/home/BalanceCard";
 import { AppText } from "@/components/ui/AppText";
-import { ScrollView, StyleSheet } from "react-native";
-import { useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useSession } from "@/providers/SessionProvider";
+import { AppIconButton } from "@/components/ui/AppIconButton";
+import { LatestTransfers } from "@/components/transfers/LatestTransfers";
 
 export function HomeScreen() {
     const { colors } = useTheme();
+    const { userName, signOut } = useSession();
+    const firstName = userName?.split(' ')[0];
 
     return (
         <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: colors.background }]}>
             <ScrollView contentContainerStyle={styles.content}>
-                <AppText variant="headlineSmall" style={styles.bold}>Hola</AppText>
+                <View style={styles.header}>
+                    <AppText variant="headlineSmall" style={styles.bold}>
+                        {firstName ? `Hola, ${firstName}` : 'Hola'}
+                    </AppText>
+
+                    <AppIconButton
+                        icon="logout"
+                        accessibilityLabel="Cerrar sesión"
+                        onPress={signOut}
+                    />
+                </View>
+
                 <BalanceCard />
+                <LatestTransfers />
             </ScrollView>
         </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
+    header: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+    },
     screen: { flex: 1 },
     content: { paddingHorizontal: 20, paddingVertical: 16, gap: 16 },
     bold: { fontWeight: '700' },

@@ -8,7 +8,6 @@ import { AppText } from '@/components/ui/AppText';
 import { ErrorBanner } from '@/components/ui/ErrorBanner';
 import { HttpError } from '@/config/adapters/http/http-error';
 import { useLogin } from '@/hooks/auth/useLogin';
-import { router } from 'expo-router';
 
 function getErrorMessage(error: Error) {
     if (error instanceof HttpError && error.status === 401) {
@@ -25,14 +24,7 @@ export function LoginScreen() {
     const { mutate, isPending, error } = useLogin();
 
     function handleSubmit() {
-        mutate(
-            { email: email.trim(), password },
-            {
-                onSuccess: () => {
-                    router.replace('/home');
-                }
-            }
-        )
+        mutate({ email: email.trim(), password });
     }
 
     const canSubmit = email.trim() !== '' && password !== '';
