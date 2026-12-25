@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import DateTimePicker from '@expo/ui/community/datetime-picker';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Icon, useTheme } from 'react-native-paper';
+import { AppDatePicker } from '@/components/ui/AppDatePicker';
 import { AppText } from '@/components/ui/AppText';
-import { formatLongDate, fromLocalDate, getTomorrowInBogota, toLocalDate } from '@/config/helpers/date';
+import { DateButton } from '@/components/ui/DateButton';
+import { formatLongDate, getTomorrowInBogota } from '@/config/helpers/date';
 
 interface WhenPickerProps {
     value: string | null; // null = hoy
@@ -41,16 +42,7 @@ export function WhenPicker({ value, onChange }: WhenPickerProps) {
 
             {value !== null && (
                 <>
-                    <AppText variant="labelLarge">Fecha</AppText>
-                    <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={`Fecha: ${formatLongDate(value)}`}
-                        onPress={() => setIsOpen(true)}
-                        style={[styles.field, { backgroundColor: colors.surface, borderColor: colors.outline }]}
-                    >
-                        <AppText>{formatLongDate(value)}</AppText>
-                        <Icon source="calendar-blank-outline" size={20} color={colors.onSurfaceVariant} />
-                    </Pressable>
+                    <DateButton label="Fecha" text={formatLongDate(value)} onPress={() => setIsOpen(true)} />
 
                     <View style={styles.note}>
                         <Icon source="information-outline" size={20} color={colors.onSurfaceVariant} />
@@ -60,21 +52,11 @@ export function WhenPicker({ value, onChange }: WhenPickerProps) {
                     </View>
 
                     {isOpen && (
-                        <DateTimePicker
-                            mode="date"
-                            display="inline"
-                            presentation="dialog"
-                            value={toLocalDate(value)}
-                            minimumDate={toLocalDate(getTomorrowInBogota())}
-                            accentColor={colors.primary}
-                            locale="es_CO"
-                            positiveButton={{ label: 'Aceptar' }}
-                            negativeButton={{ label: 'Cancelar' }}
-                            onValueChange={(_event, date) => {
-                                setIsOpen(false);
-                                onChange(fromLocalDate(date));
-                            }}
-                            onDismiss={() => setIsOpen(false)}
+                        <AppDatePicker
+                            value={value}
+                            minimumDate={getTomorrowInBogota()}
+                            onChange={onChange}
+                            onClose={() => setIsOpen(false)}
                         />
                     )}
                 </>
@@ -87,10 +69,6 @@ const styles = StyleSheet.create({
     container: { gap: 8 },
     options: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: 12 },
     option: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
-    field: {
-        flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-        minHeight: 48, paddingHorizontal: 16, borderRadius: 12, borderWidth: 1,
-    },
     note: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     noteText: { flex: 1 },
 });

@@ -35,8 +35,31 @@ export function fromLocalDate(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
+export function addDays(date: string, days: number): string {
+  const result = toLocalDate(date);
+  result.setDate(result.getDate() + days);
+  return fromLocalDate(result);
+}
+
 export function getTomorrowInBogota(): string {
-  const date = toLocalDate(getTodayInBogota());
-  date.setDate(date.getDate() + 1);
-  return fromLocalDate(date);
+  return addDays(getTodayInBogota(), 1);
+}
+
+export interface DateRange {
+  from: string;
+  to: string;
+}
+
+// el mes completo, para incluir también las agendadas que faltan
+export function getMonthRange(today: string): DateRange {
+  const month = today.slice(0, 7);
+  const [year, monthNumber] = month.split('-').map(Number);
+  // el día 0 del mes siguiente es el último de este mes
+  const lastDay = new Date(year, monthNumber, 0, 12);
+  return { from: `${month}-01`, to: fromLocalDate(lastDay) };
+}
+
+// 30 días contando el de hoy
+export function getLast30Days(today: string): DateRange {
+  return { from: addDays(today, -29), to: today };
 }
